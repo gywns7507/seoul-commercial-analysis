@@ -1,0 +1,4 @@
+column,raw_value,label_kr
+TRDAR_CLUSTER,0,청년/야간형
+TRDAR_CLUSTER,1,직장인형
+TRDAR_CLUSTER,2,고령/주거형

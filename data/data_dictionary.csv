@@ -1,0 +1,76 @@
+column,label_kr,category,description
+RANK,순위,식별자,Top/Bottom 내 순위(1부터)
+TRDAR_CD,상권코드,식별자,서울시 상권분석서비스 상권 고유코드
+TRDAR_CD_NM,상권명,식별자,상권 이름
+SIGNGU_CD_NM,자치구,식별자,서울시 25개 자치구명
+ADSTRD_CD_NM,행정동,식별자,행정동명
+SVC_INDUTY_CD,업종코드,식별자,서비스업종 코드
+SVC_INDUTY_CD_NM,업종,식별자,서비스업종명(63종)
+TRDAR_SE_CD_NM,상권유형,식별자,골목상권/발달상권/전통시장/관광특구 4종 구분
+TRDAR_CLUSTER,상권 클러스터,식별자,유동인구 특성 기반 KMeans 군집(청년/야간형 직장인형 고령/주거형)
+STDR_YYQU_CD,기준분기,식별자,분기 코드(예: 20261은 2026년 1분기)
+THSMON_SELNG_AMT,매출(분기),매출,해당 분기 추정매출액(원)
+TOT_FLPOP_CO,유동인구(총량),유동인구,분기 생활인구 총량
+PCT_ML_FLPOP,남성 유동인구 비중,유동인구,전체 유동인구 중 남성 비율
+PCT_AGRDE_10_FLPOP,10대 유동인구 비중,유동인구,
+PCT_AGRDE_20_FLPOP,20대 유동인구 비중,유동인구,
+PCT_AGRDE_30_FLPOP,30대 유동인구 비중,유동인구,
+PCT_AGRDE_40_FLPOP,40대 유동인구 비중,유동인구,
+PCT_AGRDE_50_FLPOP,50대 유동인구 비중,유동인구,
+PCT_AGRDE_60_ABOVE_FLPOP,60대 이상 유동인구 비중,유동인구,
+PCT_TMZON_17_21_FLPOP,저녁(17~21시) 유동인구 비중,유동인구,
+PCT_TMZON_21_24_FLPOP,심야(21~24시) 유동인구 비중,유동인구,
+FLPOP_WKEND_RATIO,주말 유동인구 비중,유동인구,평일 대비 주말 유동인구 비율
+FCLTY_DENSITY,집객시설 밀도,시설,면적당 집객시설 수
+VIATR_FCLTY_CO,집객시설 수,시설,병원·학교 등 집객시설 개수
+SUBWAY_STATN_CO,지하철역 수,시설,
+BUS_STTN_CO,버스정류장 수,시설,
+SIMILR_INDUTY_STOR_CO,동일업종 경쟁점포수,경쟁,같은 업종의 점포 수
+STOR_CO,전체 점포수,경쟁,해당 상권x업종의 전체 점포 수
+FRC_STOR_CO,프랜차이즈 점포수,경쟁,
+FRC_RATIO,프랜차이즈 비중,경쟁,전체 점포 중 프랜차이즈 비율
+COMPETITION_SHARE,업종 내 점유율,경쟁,
+NET_ENTRY_RATE,순증감률,경쟁,개업률 빼기 폐업률
+OPBIZ_RT,개업률,경쟁,
+CLSBIZ_RT,폐업률,경쟁,
+STOR_PER_1K_FLPOP,유동인구 1천명당 점포수,경쟁,공급밀도(포화도의 기초 지표)
+feature,요인,통계요약,대조 대상이 된 상권 특성명
+top_mean,Top 평균,통계요약,Top 그룹의 평균값
+bottom_mean,Bottom 평균,통계요약,Bottom 그룹의 평균값
+diff,차이,통계요약,Top 평균 빼기 Bottom 평균
+std_effect_size,표준화 효과크기,통계요약,그 업종 전국 분포 표준편차 대비 몇 배 차이나는지
+top_dominant,Top10 다수,통계요약,Top 그룹에서 가장 많이 나타난 값
+bottom_dominant,Bottom10 다수,통계요약,Bottom 그룹에서 가장 많이 나타난 값
+n_industries_strong,강하게 갈린 업종 수,통계요약,이 요인으로 뚜렷이 갈린 업종 수
+n_industries_total,분석 대상 업종 수,통계요약,
+mean_abs_effect,평균 효과크기(절대값),통계요약,
+share_strong,비율,통계요약,강하게 갈린 업종의 비율
+RECENT_CLSBIZ_RT,최근 폐업률,생존위험,최근 4개 분기 평균 폐업률
+RECENT_OPBIZ_RT,최근 개업률,생존위험,최근 4개 분기 평균 개업률
+CLSBIZ_TREND,폐업률 추세,생존위험,21개 분기 폐업률 선형추세 기울기
+RISK_PCTL_IN_INDUTY,업종 내 위험 백분위,생존위험,같은 업종 내 상대적 폐업위험 순위
+SALES_PCTL_IN_INDUTY,업종 내 매출 백분위,생존위험,같은 업종 내 상대적 매출 순위
+QUADRANT,생존위험 구분,생존위험,매출x위험 2x2 사분면 분류
+SATURATION_PCTL,포화도 백분위,포화도,같은 업종 내 상대적 공급밀도 순위
+AVG_TOT_FLPOP_CO,평균 유동인구,포화도,최근 4개 분기 평균 유동인구
+AVG_SALES_PER_FLPOP,평균 유동인구 1인당 매출,포화도,수요 대비 매출 실현 정도(참고용)
+OCEAN_CLASS,포화도 분류,포화도,레드오션/블루오션후보/보통 등 분류
+n_districts,상권 수,포화도,그 업종이 존재하는 상권 수
+n_red,레드오션 상권 수,포화도,
+n_blue,블루오션 상권 수,포화도,
+median_stor_per_1k_flpop,유동인구 1천명당 점포수(중앙값),포화도,업종 전체 밀도 수준
+BENCHMARK_TRDAR_CD_NM,벤치마크 상권,유사도매칭,조건이 비슷한 성공 사례 상권명
+BENCHMARK_SIGNGU_CD_NM,벤치마크 자치구,유사도매칭,
+FEATURE_DISTANCE,특성 거리,유사도매칭,작을수록 조건이 유사함(유클리드 거리)
+SALES_PREMIUM_RATIO,매출 격차(배),유사도매칭,벤치마크 매출 나누기 후보 매출
+CANDIDATE_SALES_PCTL,현재 매출 백분위,유사도매칭,후보 상권의 업종 내 매출 순위
+n_candidates,후보 상권 수,유사도매칭,매칭 대상이 된 상권 수
+median_feature_distance,특성 거리(중앙값),유사도매칭,
+median_sales_premium,매출 격차 배율(중앙값),유사도매칭,
+CURRENT_SALES_PCTL_IN_INDUTY,현재매출 백분위,성장예측,업종 내 현재 매출 순위
+PRED_GROWTH_PCTL_IN_INDUTY,예측성장 백분위,성장예측,업종 내 예측 성장률 순위
+PRED_GROWTH_LOG,예측 성장률(log),성장예측,다음 분기로의 로그 매출 증가율 예측값
+ACTUAL_GROWTH_LOG,실제 성장률(log),성장예측,실제 로그 매출 증가율(검증용)
+CANDIDATE_TYPE,후보 분류,성장예측,저평가-성장유망 여부
+PREV_Q_SALES,이전 분기 매출,성장예측,기준분기 직전 분기의 매출(추세 확인용)
+NEXT_Q_SALES,다음 분기 매출,성장예측,기준분기 다음 분기의 실측 매출(FUTURE 행은 아직 관측 안 돼 공란)
