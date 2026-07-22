@@ -1,5 +1,7 @@
 # InSight — 상권 매출 진단 및 창업 가이드
 
+**🔗 라이브 데모: [seoul-commercial-analysis-5fsljhseuxkwbrkhjahpda.streamlit.app](https://seoul-commercial-analysis-5fsljhseuxkwbrkhjahpda.streamlit.app/)**
+
 서울시 상권분석서비스 데이터를 분석해 **매출 상위·하위 상권을 가르는 요인을 AI로 검증**하고,
 이를 바탕으로 **성장 가능성 있는 상권을 예측**해 예비 창업자에게 실질적인 가이드를 제공하는
 프로젝트입니다.
@@ -40,6 +42,8 @@ streamlit run dashboard/app.py
 > [4. 파이프라인 재현](#4-파이프라인-재현-스크립트-실행-순서)의 스크립트를 다시 실행하세요.
 
 ### Streamlit Community Cloud 배포
+
+**배포된 대시보드: https://seoul-commercial-analysis-5fsljhseuxkwbrkhjahpda.streamlit.app/**
 
 이 리포는 그대로 [share.streamlit.io](https://share.streamlit.io)에 연결해 배포할 수 있습니다
 (메인 파일: `dashboard/app.py`). `data/raw/`·`panel.parquet`·`panel_model.parquet`·
