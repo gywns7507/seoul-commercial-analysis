@@ -41,6 +41,7 @@ from data_loader import (  # noqa: E402
     load_quarter_options,
     load_saturation_cells,
     load_saturation_induty_summary,
+    load_shap_importance,
     load_survival_cells,
     load_top_bottom_pairs,
 )
@@ -292,6 +293,15 @@ def apply_signgu_filter(df: pd.DataFrame, col: str = "SIGNGU_CD_NM") -> pd.DataF
     return df
 
 
+def signgu_scope_label() -> str:
+    """선택한 자치구를 제목에 바로 쓸 수 있는 문구로 — 안 고르면 '서울시 전체',
+    고르면 그 이름들을 그대로. 실제 필터링(apply_signgu_filter)과 반드시 같은
+    기준(selected_signgu)을 봐야 제목과 실제 집계 범위가 어긋나지 않는다."""
+    if not selected_signgu:
+        return "서울시 전체"
+    return ", ".join(selected_signgu)
+
+
 st.title("InSight — 상권 매출 진단 및 창업 가이드")
 st.caption(f"현재 선택: 업종 = **{selected_induty}**"
            + (f", 자치구 = {', '.join(selected_signgu)}" if selected_signgu else " (자치구 전체)"))
@@ -444,7 +454,48 @@ with tabs[0]:
 
 # ============================================================ 2. Top/Bottom ==
 with tabs[1]:
-    st.subheader(f"'{selected_induty}' 기준 Top10 / Bottom10 상권")
+    st.subheader(f"'{selected_induty}' 기준 AI 모델 요인 중요도 (SHAP) — {signgu_scope_label()}")
+    st.caption(
+        "아래 'Top vs Bottom 특성 대조'가 매출 상위 10곳과 하위 10곳이라는 극단값만 "
+        "비교하는 것과 달리, 이 랭킹은 학습된 예측 모델(Layer1 XGBoost)이 이 업종·"
+        "자치구 데이터 전체에서 실제로 어떤 요인에 얼마나 의존해 매출을 예측했는지를 "
+        "SHAP 기여도(절대값 평균, log매출 스케일)로 잰 것이다. 관점이 달라 아래 "
+        "대조와 순서가 다를 수 있다."
+    )
+    shap_imp_df = load_shap_importance()
+    imp_feature_cols = [c for c in shap_imp_df.columns if c not in ("label", "SIGNGU_CD_NM", "n_cells")]
+    imp_scope = shap_imp_df[shap_imp_df["label"] == selected_induty]
+    imp_scope = apply_signgu_filter(imp_scope)
+    n_cells_total = int(imp_scope["n_cells"].sum())
+
+    if n_cells_total == 0:
+        st.info("이 조건(업종·자치구)에 해당하는 데이터가 없어 요인 중요도를 계산할 수 없습니다.")
+    else:
+        weights = imp_scope["n_cells"]
+        weighted_importance = imp_scope[imp_feature_cols].mul(weights, axis=0).sum() / weights.sum()
+        top_importance = weighted_importance.sort_values(ascending=False).head(8)
+
+        if n_cells_total < 20:
+            st.warning(f"표본이 {n_cells_total}개 상권x분기 셀로 적어 참고용으로만 보세요.")
+        else:
+            st.caption(f"표본: {n_cells_total:,}개 상권x분기 셀 기준")
+
+        imp_feature_kr = [flabel(f) for f in top_importance.index]
+        fig_imp = go.Figure(go.Bar(
+            y=imp_feature_kr, x=top_importance.values, orientation="h", marker_color=theme.CATEGORICAL[1],
+        ))
+        fig_imp.update_layout(**theme.base_layout(height=360))
+        fig_imp.update_yaxes(autorange="reversed")
+        fig_imp.update_xaxes(title="SHAP 중요도 (평균 |기여도|, log매출 스케일)")
+        st.plotly_chart(fig_imp, width="stretch")
+
+        imp_table = pd.DataFrame({"feature": top_importance.index, "importance": top_importance.values})
+        imp_table["feature"] = imp_table["feature"].map(flabel)
+        imp_table["importance"] = imp_table["importance"].map(lambda v: f"{v:.4f}")
+        st.dataframe(rename_kr(imp_table), hide_index=True, width="stretch")
+
+    st.divider()
+    st.subheader(f"'{selected_induty}' 기준 Top10 / Bottom10 상권 — {signgu_scope_label()}")
 
     quarter_options = load_quarter_options()
     latest_quarter = quarter_options[-1]
@@ -841,7 +892,8 @@ with tabs[5]:
             "검증은 전체 기준으로 하고, 아래 추천 후보 목록에만 업종·자치구 필터를 적용한다."
         )
 
-    st.subheader(f"'{selected_induty}' 저평가-성장유망 후보 ({fmt_quarter(g_selected_quarter)} 기준, {target_label} 예측)")
+    st.subheader(f"'{selected_induty}' 저평가-성장유망 후보 ({signgu_scope_label()}, "
+                 f"{fmt_quarter(g_selected_quarter)} 기준, {target_label} 예측)")
     st.caption(
         "'저평가-성장유망'은 **그 분기·그 업종 안에서 현재 매출이 하위 50%(저평가)이면서 "
         "예측 성장률은 상위 30%(성장유망)인 상권×업종**을 뜻한다. 극단적으로 매출이 작은 "

@@ -705,6 +705,47 @@
   `.claude/settings.local.json`, `__pycache__/`, `*.log`, 위 4개 대용량 파일), README.md
   §2(Streamlit Cloud 배포 안내)·§3(프로젝트 구조)·§4(파이프라인 표에 빌드 스크립트 추가) 갱신.
 
+## 2026-07-24 — Top10/Bottom10 & 요인 탭 최상단: SHAP 기반 요인 중요도 추가
+
+- **배경**: 사용자가 "선택한 업종·자치구별로 어떤 요인이 그 상권에 가장 영향을
+  미치는지 5~10개 내외 수치로 보고 싶다(예: 강남구 PC방)"는 기능을 제안. 검토 결과
+  기존 탭2("Top vs Bottom 특성 대조")가 UI(업종+자치구 선택)·시각화 형태(막대 8개+표)는
+  이미 거의 동일했지만, 그 값은 **그 조건 안에서 매출 상위 10 vs 하위 10을 대조한
+  표준화 효과크기**(극단값 비교)라 "이 조합 자체에 어떤 요인이 얼마나 영향을 미치는지"
+  질문과는 관점이 다르다고 판단 — 극단 대조를 대체하는 게 아니라, 학습된 모델이
+  전체 분포에 대해 실제로 어떤 요인에 의존했는지를 보여주는 보완적 지표로 추가하기로
+  함(요청에 따라 탭 최상단에 배치).
+- **결정**: `scripts/compute_shap_importance.py` 신규 작성. Layer1 모델(`xgb_v1.joblib`)에
+  `shap.TreeExplainer(model).shap_values(X)`(단일 피처 SHAP, discover_interactions.py의
+  `shap_interaction_values()`보다 훨씬 가벼워 표본을 뽑지 않고 전체 460,329행에 바로
+  적용 가능)를 돌려, (업종, 자치구) 쌍별 평균 |SHAP| 요인 중요도를 계산.
+- **hold-out을 안 뗀 이유**: discover_interactions.py는 "새 요인 조합을 발견해서
+  주장"하는 단계라 미래 분기를 떼어 검증에 남겨둬야 했지만, 여기는 이미 검증이 끝난
+  모델의 동작을 있는 그대로 서술하는 단계라 hold-out을 뗄 필요가 없고, 오히려 표본이
+  적은 업종×자치구 조합(예: 특정 자치구의 희소 업종)의 신뢰도를 위해 전체 데이터를
+  쓰는 쪽이 낫다고 판단.
+- **제외 피처**: `discover_interactions.py`의 `EXCLUDE_FROM_DISCOVERY`(lag/시간분해
+  기계적 피처 + 다중공선성 있는 인구 절대량, 기존 결정 재사용)에 더해, `TRDAR_CD`(상권
+  코드 고정효과 — 해석 불가능한 식별자)와 `SVC_INDUTY_CD`·`SIGNGU_CD_NM`(이미 선택
+  필터 자체라 "이 업종·자치구에 큰 영향을 미치는 요인은 이 업종·자치구다"라는 자명한
+  순환정보)을 추가 제외. 최종 해석 가능한 요인 48개.
+- **저장 단위**: (업종, 자치구) 쌍 + `n_cells`(표본 셀 수)까지만 저장(1,541행, 1MB
+  미만 CSV — 원본 460k행 전체를 저장하면 SHAP 계산은 가볍지만 결과 파일이 수백MB로
+  git에 부적합했음). 자치구를 여러 개 선택하거나 필터를 안 거는 경우는 대시보드가
+  `n_cells`를 가중치로 즉석에서 재평균 — 이미 확립된 "무거운 계산은 배치, 가벼운
+  재집계는 대시보드가 즉석 처리" 원칙(2026-07-15 결정 1, 2026-07-17 Tab2 분기선택
+  로직)과 동일.
+- **스팟체크**: 강남구 PC방(n=258셀) Top 요인 — 동일업종 경쟁점포수(0.042, 압도적
+  1위) > 상권유형(0.012) > 포화도(0.009) > 심야유동인구비중(0.006) 순. Layer2/3
+  헤드라인 발견("업종×경쟁강도"가 가장 견고한 조합)과 방향이 일치해 결과가
+  타당함을 뒷받침.
+- **소요 시간**: 전체 460,329행 SHAP 계산 약 6분(354초) — 배치 스크립트라 문제 없음.
+- **검증**: `python dashboard/app.py`(bare 모드) 예외 없음, `streamlit run` 재기동 후
+  `curl localhost:8503` 200 및 `/_stcore/health` ok 확인.
+- **산출물**: `scripts/compute_shap_importance.py`(신규), `data/importance/shap_importance_by_induty_signgu.csv`
+  (신규, git 추적), `dashboard/data_loader.py`(`load_shap_importance()` 추가),
+  `dashboard/app.py`(탭2 최상단에 SHAP 중요도 섹션 추가).
+
 ## 파일 위치 참고
 
 - 수집 스크립트: `scripts/collect_seoul_data.py`
@@ -730,6 +771,7 @@
 - 상권 유사도 벤치마킹 매칭 스크립트: `scripts/similarity_matching.py`, 결과: `data/similarity/*.csv`
 - 성장 가능성 예측 모델 스크립트: `scripts/train_growth_model.py`, 모델: `models/xgb_growth_v1.joblib`, 결과: `data/growth/*.csv`
 - 창업 가이드 대시보드: `dashboard/app.py` (`streamlit run dashboard/app.py`로 실행), `dashboard/data_loader.py`, `dashboard/theme.py`
+- SHAP 기반 요인 중요도 계산 스크립트: `scripts/compute_shap_importance.py`, 결과: `data/importance/shap_importance_by_induty_signgu.csv`
 - 테이블 정의서(데이터 딕셔너리): `data/data_dictionary.csv`, `data/data_dictionary_values.csv`, 로더: `scripts/data_dictionary.py`
 - EDA 리포트: `data/eda_report/*.csv`
 - 대시보드 사전계산 스크립트: `scripts/precompute_dashboard_data.py`

@@ -57,7 +57,7 @@ streamlit run dashboard/app.py
 | # | 탭                                   | 보여주는 것                                                                                                                                                                                                                                                                                  |
 | - | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1 | **개요**                       | 대시보드 사용법, 분기별 매출·점포수 추이, 자치구 선택 시 그 지역에서 잘 되는 업종 Top15 / 업종 선택 시 그 업종이 잘 되는 자치구 Top15(집계 기간 임의 선택 가능)                                                                                                                             |
-| 2 | **Top10/Bottom10 & 요인**      | 선택한 업종(또는 전체)의 매출 상위·하위 상권과, 그 차이를 만드는 특성(유동인구·경쟁강도·시설밀도 등) 대조.**기준분기를 최신분기/과거 특정분기/전체기간(21개 분기 평균) 중 고를 수 있고**, 자치구를 고르면 전국 랭킹이 아니라 **그 조건 안에서 다시 순위**를 매김              |
+| 2 | **Top10/Bottom10 & 요인**      | 맨 위에 **AI 모델(Layer1 XGBoost) 기준 SHAP 요인 중요도** — 선택한 업종·자치구 데이터 전체에서 모델이 실제로 어떤 요인에 얼마나 의존했는지 상위 8개를 막대+표로 표시(극단값 대조가 아니라 분포 전체 기준이라 아래와 순서가 다를 수 있음). 그 아래 선택한 업종(또는 전체)의 매출 상위·하위 상권과, 그 차이를 만드는 특성(유동인구·경쟁강도·시설밀도 등) 대조.**기준분기를 최신분기/과거 특정분기/전체기간(21개 분기 평균) 중 고를 수 있고**, 자치구를 고르면 전국 랭킹이 아니라 **그 조건 안에서 다시 순위**를 매김              |
 | 3 | **생존·폐업 위험**            | 매출 수준과 별개로, 업종 내 상대적 폐업위험이 높은/낮은 상권을 매출×위험 2x2 사분면으로 구분                                                                                                                                                                                                |
 | 4 | **업종 포화도(레드/블루오션)** | 업종별 공급밀도(유동인구 대비 점포수)로 과포화(레드오션)/저포화+수요확인(블루오션 후보) 판별                                                                                                                                                                                                 |
 | 5 | **유사 상권 벤치마킹**         | 특정 업종에서, 관심 상권과 조건(매출과 무관한 특성)이 비슷하면서 이미 매출 상위 30%인 "성공 사례" 매칭                                                                                                                                                                                       |
@@ -96,6 +96,7 @@ streamlit run dashboard/app.py
 │   ├── saturation_analysis.py      # 업종 포화도(레드/블루오션)
 │   ├── similarity_matching.py      # 상권 유사도 벤치마킹 매칭
 │   ├── train_growth_model.py       # 성장 가능성 예측(XGBoost, 타겟=매출 증가율)
+│   ├── compute_shap_importance.py  # (업종,자치구)별 SHAP 요인 중요도(Tab2 최상단)
 │   ├── data_dictionary.py          # 컬럼 라벨 로더 (스크립트·대시보드 공용)
 │   ├── build_dashboard_panel.py    # panel_features.parquet -> 배포용 경량판(panel_features_dashboard.parquet)
 │   └── precompute_dashboard_data.py  # 구버전 대시보드용 — 현재 대시보드는 미사용
@@ -116,6 +117,7 @@ streamlit run dashboard/app.py
 │   ├── eda_report/                 # EDA 산출물
 │   ├── interactions/                # Layer2/3 산출물(SHAP·H-stat·교란통제·3-way)
 │   ├── rankings/                    # Top10/Bottom10 + 요인대조
+│   ├── importance/                  # (업종,자치구)별 SHAP 요인 중요도
 │   ├── survival/                    # 생존·폐업 위험 셀별 결과
 │   ├── saturation/                  # 업종 포화도 셀별 결과
 │   ├── similarity/                  # 유사상권 벤치마킹 매칭 결과
@@ -139,6 +141,7 @@ streamlit run dashboard/app.py
 | Layer2 | SHAP Interaction 요인 발굴         | `discover_interactions.py`, `discover_3way.py`                                                      | `data/interactions/*.csv`                            |
 | Layer3 | 발견 검증(주효과 대조·교란통제)   | `layer3_validate.py`                                                                                  | `data/interactions/layer3_confound_control.csv`      |
 | 1~2    | Top10/Bottom10 도출 + 공통요인탐색 | `rank_top_bottom.py`                                                                                  | `data/rankings/*.csv`                                |
+| -      | (업종,자치구)별 SHAP 요인 중요도   | `compute_shap_importance.py`                                                                          | `data/importance/*.csv`                              |
 | 4      | 생존·폐업 위험 분석               | `survival_risk_analysis.py`                                                                           | `data/survival/*.csv`                                |
 | 5      | 업종 포화도(레드/블루오션)         | `saturation_analysis.py`                                                                              | `data/saturation/*.csv`                              |
 | 6      | 상권 유사도 벤치마킹 매칭          | `similarity_matching.py`                                                                              | `data/similarity/*.csv`                              |
@@ -156,6 +159,7 @@ python scripts/discover_interactions.py
 python scripts/discover_3way.py
 python scripts/layer3_validate.py
 python scripts/rank_top_bottom.py
+python scripts/compute_shap_importance.py
 python scripts/survival_risk_analysis.py
 python scripts/saturation_analysis.py
 python scripts/similarity_matching.py

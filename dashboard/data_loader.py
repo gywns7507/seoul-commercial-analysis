@@ -30,6 +30,7 @@ SATURATION_DIR = ROOT / "data" / "saturation"
 SIMILARITY_DIR = ROOT / "data" / "similarity"
 GROWTH_DIR = ROOT / "data" / "growth"
 INTER_DIR = ROOT / "data" / "interactions"
+IMPORTANCE_DIR = ROOT / "data" / "importance"
 PANEL_PATH = ROOT / "data" / "panel_features_dashboard.parquet"
 
 # Layer2/3에서 확정된 헤드라인 발견 4쌍 (decisions.md 2026-07-14/15 결정 참고) —
@@ -68,6 +69,14 @@ def load_factor_contrast_categorical() -> pd.DataFrame:
 @st.cache_data
 def load_common_factors() -> pd.DataFrame:
     return pd.read_csv(RANKINGS_DIR / "common_factors_summary.csv", encoding="utf-8-sig")
+
+
+@st.cache_data
+def load_shap_importance() -> pd.DataFrame:
+    """scripts/compute_shap_importance.py 산출물 — (업종, 자치구)별 학습된 모델의
+    평균 |SHAP| 요인 중요도(n_cells=표본 셀 수). 여러 자치구를 선택하거나 자치구를
+    선택 안 하는 경우는 n_cells를 가중치로 대시보드가 즉석에서 재평균한다."""
+    return pd.read_csv(IMPORTANCE_DIR / "shap_importance_by_induty_signgu.csv", encoding="utf-8-sig")
 
 
 @st.cache_data
